@@ -6,7 +6,7 @@ import {
   getDistributionProof,
   verifyDistributionProof,
   type DistributionReceipt,
-} from "@indian-rwa/registry-sdk/distribution";
+} from "astitva-solana-rwa-sdk/distribution";
 
 const receipts: DistributionReceipt[] = [
   { investorRef: bytes(31), gross: 125000n, withheld: 12500n, net: 112500n, nonce: 1n },

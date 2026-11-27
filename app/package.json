@@ -9,7 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "@indian-rwa/registry-sdk": "workspace:*",
+    "astitva-solana-rwa-sdk": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1"

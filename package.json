@@ -6,9 +6,9 @@
   "packageManager": "pnpm@10.20.0",
   "scripts": {
     "test": "anchor test",
-    "test:unit": "pnpm --filter @indian-rwa/registry-sdk test",
+    "test:unit": "pnpm --filter astitva-solana-rwa-sdk test",
     "test:rust": "cargo test --workspace",
-    "typecheck": "pnpm --filter @indian-rwa/registry-sdk typecheck"
+    "typecheck": "pnpm --filter astitva-solana-rwa-sdk typecheck"
   },
   "devDependencies": {
     "@coral-xyz/anchor": "0.31.1",

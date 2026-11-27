@@ -35,7 +35,7 @@ importers:
 
   app:
     dependencies:
-      '@indian-rwa/registry-sdk':
+      astitva-solana-rwa-sdk:
         specifier: workspace:*
         version: link:../sdk
       next:
