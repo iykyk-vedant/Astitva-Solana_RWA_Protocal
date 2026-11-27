@@ -30,8 +30,25 @@ describe("distribution receipt Merkle proofs", () => {
     const tree = buildDistributionTree(receipts);
     const proof = getDistributionProof(tree, 1);
     assert.equal(verifyDistributionProof(receipts[1], proof, tree.root), true);
+    assert.equal(verifyDistributionProof(receipts[1], { ...proof, leafIndex: 0 }, tree.root), false);
+    assert.equal(verifyDistributionProof(receipts[1], { ...proof, leafCount: 4 }, tree.root), false);
     assert.equal(verifyDistributionProof({ ...receipts[1], net: 11249n }, proof, tree.root), false);
     assert.equal(verifyDistributionProof({ ...receipts[1], epochId: 18n }, proof, tree.root), false);
+  });
+
+  it("binds proofs to their indexed tree shape and handles odd sizes without leaf duplication", () => {
+    for (const count of [1, 2, 3, 5, 6, 9]) {
+      const receipts = Array.from({ length: count }, (_, i) => receipt(BigInt(i)));
+      const tree = buildDistributionTree(receipts);
+      for (let i = 0; i < count; i += 1) {
+        const proof = getDistributionProof(tree, i);
+        assert.equal(verifyDistributionProof(receipts[i], proof, tree.root), true);
+        assert.equal(verifyDistributionProof(receipts[i], { ...proof, leafIndex: count }, tree.root), false);
+      }
+    }
+    const one = buildDistributionTree([receipt(1n)]);
+    assert.equal(verifyDistributionProof(receipt(1n), getDistributionProof(one, 0), one.root), true);
+    assert.throws(() => buildDistributionTree([receipt(1n), receipt(1n)]), /duplicate receipt commitment/);
   });
 
   it("rejects ambiguous or inconsistent canonical receipt inputs", () => {
@@ -54,7 +71,10 @@ describe("distribution receipt Merkle proofs", () => {
     assert.equal(Buffer.from(canonicalReceiptBytes(input)).toString("hex"), vector.canonicalBytesHex);
     assert.equal(Buffer.from(tree.leaves[1]).toString("hex"), vector.leafHashHex);
     assert.equal(Buffer.from(tree.root).toString("hex"), vector.rootHex);
-    assert.deepEqual(getDistributionProof(tree, 1).map((node) => Buffer.from(node).toString("hex")), vector.proofHex);
+    const proof = getDistributionProof(tree, 1);
+    assert.equal(proof.leafIndex, vector.proof.leafIndex);
+    assert.equal(proof.leafCount, vector.proof.leafCount);
+    assert.deepEqual(proof.siblings.map((node) => Buffer.from(node).toString("hex")), vector.proof.siblingsHex);
     assert.equal(verifyDistributionProof(input, getDistributionProof(tree, 1), tree.root), true);
   });
 });

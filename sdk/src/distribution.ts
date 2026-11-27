@@ -1,7 +1,9 @@
 import { sha256 } from "@noble/hashes/sha256";
 
-const LEAF_DOMAIN = new TextEncoder().encode("indian-rwa:distribution-receipt:v1\0");
+const LEAF_DOMAIN = new TextEncoder().encode("indian-rwa:distribution-receipt:v2\0");
+const LEAF_PREFIX = Uint8Array.of(0);
 const NODE_PREFIX = Uint8Array.of(1);
+const SET_PREFIX = Uint8Array.of(2);
 
 export type DistributionReceipt = {
   programId: Uint8Array;
@@ -16,7 +18,8 @@ export type DistributionReceipt = {
   nonce: bigint;
 };
 
-export type DistributionTree = { leaves: Uint8Array[]; root: Uint8Array; levels: Uint8Array[][] };
+export type DistributionProof = { leafIndex: number; leafCount: number; siblings: Uint8Array[] };
+export type DistributionTree = { leaves: Uint8Array[]; root: Uint8Array };
 
 export function canonicalReceiptBytes(receipt: DistributionReceipt): Uint8Array {
   assertBytes(receipt.programId, 32, "programId");
@@ -44,60 +47,81 @@ export function canonicalReceiptBytes(receipt: DistributionReceipt): Uint8Array 
 
 export function hashReceiptLeaf(receipt: DistributionReceipt): Uint8Array {
   const bytes = canonicalReceiptBytes(receipt);
-  return sha256(bytes);
+  return sha256(concat(LEAF_PREFIX, bytes));
 }
 
 export function buildDistributionTree(receipts: DistributionReceipt[]): DistributionTree {
   if (receipts.length === 0) throw new Error("at least one receipt is required");
   const leaves = receipts.map(hashReceiptLeaf);
-  let level = leaves;
-  const levels = [level];
-  while (level.length > 1) {
-    const next: Uint8Array[] = [];
-    for (let i = 0; i < level.length; i += 2) {
-      const left = level[i];
-      const right = level[i + 1] ?? left;
-      next.push(hashNode(left, right));
-    }
-    level = next;
-    levels.push(level);
-  }
-  return { leaves, root: level[0], levels };
+  const unique = new Set(leaves.map((leaf) => Array.from(leaf).join(",")));
+  if (unique.size !== leaves.length) throw new Error("duplicate receipt commitment in distribution tree");
+  return { leaves, root: hashSetRoot(leaves.length, treeHash(leaves)) };
 }
 
-export function getDistributionProof(tree: DistributionTree, leafIndex: number): Uint8Array[] {
+export function getDistributionProof(tree: DistributionTree, leafIndex: number): DistributionProof {
   if (!Number.isInteger(leafIndex) || leafIndex < 0 || leafIndex >= tree.leaves.length) {
     throw new Error("leafIndex is out of range");
   }
-  const proof: Uint8Array[] = [];
-  let index = leafIndex;
-  for (let depth = 0; depth < tree.levels.length - 1; depth += 1) {
-    const level = tree.levels[depth];
-    const siblingIndex = index ^ 1;
-    proof.push(level[siblingIndex] ?? level[index]);
-    index = Math.floor(index / 2);
-  }
-  return proof;
+  return { leafIndex, leafCount: tree.leaves.length, siblings: collectProof(tree.leaves, leafIndex) };
 }
 
 export function verifyDistributionProof(
   receipt: DistributionReceipt,
-  proof: Uint8Array[],
+  proof: DistributionProof,
   expectedRoot: Uint8Array,
 ): boolean {
-  if (expectedRoot.length !== 32 || proof.some((node) => node.length !== 32)) return false;
+  if (expectedRoot.length !== 32 || !Number.isSafeInteger(proof.leafCount) || proof.leafCount < 1 ||
+      !Number.isSafeInteger(proof.leafIndex) || proof.leafIndex < 0 || proof.leafIndex >= proof.leafCount ||
+      proof.siblings.some((node) => node.length !== 32)) return false;
   try {
-    let hash = hashReceiptLeaf(receipt);
-    for (const sibling of proof) hash = hashNode(hash, sibling);
-    return equalBytes(hash, expectedRoot);
+    let siblingIndex = 0;
+    const hashAt = (index: number, count: number): Uint8Array => {
+      if (count === 1) return hashReceiptLeaf(receipt);
+      const split = largestPowerOfTwoLessThan(count);
+      if (index < split) {
+        const left = hashAt(index, split);
+        const right = proof.siblings[siblingIndex++];
+        if (!right) throw new Error("proof is incomplete");
+        return hashNode(left, right);
+      }
+      const right = hashAt(index - split, count - split);
+      const left = proof.siblings[siblingIndex++];
+      if (!left) throw new Error("proof is incomplete");
+      return hashNode(left, right);
+    };
+    const hash = hashAt(proof.leafIndex, proof.leafCount);
+    if (siblingIndex !== proof.siblings.length) return false;
+    return equalBytes(hashSetRoot(proof.leafCount, hash), expectedRoot);
   } catch {
     return false;
   }
 }
 
 function hashNode(left: Uint8Array, right: Uint8Array): Uint8Array {
-  const [first, second] = compareBytes(left, right) <= 0 ? [left, right] : [right, left];
-  return sha256(concat(NODE_PREFIX, first, second));
+  return sha256(concat(NODE_PREFIX, left, right));
+}
+
+function largestPowerOfTwoLessThan(value: number): number {
+  let power = 1;
+  while (power * 2 < value) power *= 2;
+  return power;
+}
+
+function treeHash(leaves: Uint8Array[]): Uint8Array {
+  if (leaves.length === 1) return leaves[0];
+  const split = largestPowerOfTwoLessThan(leaves.length);
+  return hashNode(treeHash(leaves.slice(0, split)), treeHash(leaves.slice(split)));
+}
+
+function hashSetRoot(leafCount: number, treeRoot: Uint8Array): Uint8Array {
+  return sha256(concat(SET_PREFIX, u64le(BigInt(leafCount)), treeRoot));
+}
+
+function collectProof(leaves: Uint8Array[], index: number): Uint8Array[] {
+  if (leaves.length === 1) return [];
+  const split = largestPowerOfTwoLessThan(leaves.length);
+  if (index < split) return [...collectProof(leaves.slice(0, split), index), treeHash(leaves.slice(split))];
+  return [...collectProof(leaves.slice(split), index - split), treeHash(leaves.slice(0, split))];
 }
 
 function u64le(value: bigint): Uint8Array {
@@ -123,11 +147,6 @@ function concat(...parts: Uint8Array[]): Uint8Array {
   let offset = 0;
   for (const part of parts) { result.set(part, offset); offset += part.length; }
   return result;
-}
-
-function compareBytes(a: Uint8Array, b: Uint8Array): number {
-  for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return a[i] - b[i];
-  return 0;
 }
 
 function equalBytes(a: Uint8Array, b: Uint8Array): boolean {
