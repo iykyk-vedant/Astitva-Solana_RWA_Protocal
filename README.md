@@ -12,6 +12,16 @@ This is a prototype. It does not establish property title, regulatory compliance
 
 The registries are separate modules in one Anchor program. The SDK provides transaction helpers, account fetchers, document hashing, and receipt-proof generation and verification.
 
+## Use the SDK
+
+After the SDK package is published, add it to a TypeScript application with:
+
+```sh
+npm install astitva-solana-rwa-sdk
+```
+
+Import `createRegistryClient` from `astitva-solana-rwa-sdk` and receipt-proof helpers from `astitva-solana-rwa-sdk/distribution`. Applications supply an Anchor provider and the IDL for the deployed program. See [the SDK guide](sdk/README.md). The SDK package does not deploy or host the on-chain program.
+
 ## Requirements
 
 - Rust and Cargo
