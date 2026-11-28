@@ -1,35 +1,49 @@
-# Indian RWA Registry Protocol
+# Astitva: Solana RWA Registry
 
-An experimental Solana program for recording property-document commitments, private-placement administration events, and distribution receipt commitments. The repository includes a TypeScript SDK, validator tests, a fictional lifecycle demo, and a small Next.js interface.
+Astitva is an experimental, open-source Solana Anchor program and TypeScript SDK for recording evidence and events around a fictional real-estate asset lifecycle.
 
-This is a prototype. It does not establish property title, regulatory compliance, tax treatment, payment settlement, or tax remittance. All demo data is fictional.
+**Use it to explore:** property document commitments, private-placement administration, and distribution receipt proofs.
 
-## Registries
+**Do not use it for:** real property, investor identity, legal compliance decisions, tax calculations, or live payments.
 
-- **Property documents:** issuer-owned asset records, append-only document versions, verifier authorization and attestations.
-- **Private placement:** offerings, opaque offeree references, registrar permissions, and append-only event history.
-- **Rental distribution:** immutable distribution epochs, arithmetic checks, receipt Merkle roots, and append-only corrections.
+> The demo data is fictional. A hash proves byte integrity, not authenticity or title. A receipt proof proves inclusion in a supplied Merkle root, not that money was paid.
 
-The registries are separate modules in one Anchor program. The SDK provides transaction helpers, account fetchers, document hashing, and receipt-proof generation and verification.
+## Try the TypeScript SDK
 
-## Use the SDK
-
-After the SDK package is published, add it to a TypeScript application with:
+Install the published package:
 
 ```sh
 npm install astitva-solana-rwa-sdk
 ```
 
-Import `createRegistryClient` from `astitva-solana-rwa-sdk` and receipt-proof helpers from `astitva-solana-rwa-sdk/distribution`. Applications supply an Anchor provider and the IDL for the deployed program. See [the SDK guide](sdk/README.md). The SDK package does not deploy or host the on-chain program.
+You can build and verify distribution receipt proofs without a wallet, Solana RPC, or deployed program. Run the complete TypeScript example from the repository root:
 
-## Requirements
+```sh
+cd sdk/examples/receipt-proof
+npm ci
+npm start
+```
+
+It prints `Valid proof: true` and `Tampered receipt: false`. The example uses fixed fictional values; use fresh opaque IDs in applications. See the [SDK guide](sdk/README.md) and [API reference](sdk/API.md) for integration details.
+
+## What the protocol records
+
+- **Property documents:** issuer-owned asset records, append-only document versions, and verifier authorization and attestations.
+- **Private placement:** offerings, opaque offeree references, registrar permissions, and append-only lifecycle events.
+- **Rental distributions:** immutable distribution epochs, arithmetic checks, Merkle receipt roots, and linked corrections.
+
+These are three logically separated modules in one Anchor program. The SDK provides client transaction helpers, account fetchers, document hashing, and Merkle proof creation and verification.
+
+## Run the fictional demo locally
+
+### Requirements
 
 - Rust and Cargo
 - Solana CLI 2.2.1 and Anchor CLI 0.31.1
 - Node.js 22 and pnpm 10.20.0
 - On Windows, use WSL 2 with Ubuntu for the Solana toolchain
 
-## Build and test
+Install dependencies and build/test the project:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -42,11 +56,9 @@ pnpm typecheck
 pnpm --filter @indian-rwa/demo-app build
 ```
 
-On a fresh checkout, the first build creates the local program keypair. `anchor keys sync` aligns the declared program address with that keypair; the second build produces the matching artifact. `anchor test` starts a local validator and runs the integration suite.
+On a fresh checkout, the first build creates a local program keypair. `anchor keys sync` aligns the declared program address with that keypair; the second build creates the matching artifact. `anchor test` starts a local validator and runs the integration suite.
 
-## Run the fictional demo
-
-After building and syncing the program, start a local validator with the program loaded at genesis:
+Start a local validator with the built program:
 
 ```sh
 solana-test-validator --reset \
@@ -54,15 +66,15 @@ solana-test-validator --reset \
   target/deploy/indian_rwa_registry.so
 ```
 
-In another terminal, run:
+In another terminal, run the fictional lifecycle:
 
 ```sh
 anchor run demo
 ```
 
-The demo records a fictional property, two document versions, eight opaque offeree references, and one distribution epoch. It prints funnel counts and checks a valid and tampered receipt proof. The proof demonstrates inclusion in a committed root; it does not demonstrate payment.
+The demo creates a synthetic property, records two document versions, processes eight opaque offeree references, and creates a distribution epoch. It checks a valid receipt proof and a tampered one. The proof demonstrates inclusion in the committed root only; it does not demonstrate payment.
 
-To run the UI locally:
+Run the optional web interface with:
 
 ```sh
 pnpm --filter @indian-rwa/demo-app dev
@@ -70,14 +82,15 @@ pnpm --filter @indian-rwa/demo-app dev
 
 ## Security and limitations
 
-- Do not put personal data, identity documents, tax IDs, private contracts, or live payment information on-chain.
-- Hashes show byte integrity, not document authenticity or legal title. Issuer and verifier records remain attributable claims.
-- Offeree counts are not wallet-holder counts and do not implement a statutory offering limit.
-- Distribution records do not calculate taxes or prove bank settlement or tax remittance. Legal and tax decisions remain off-chain.
-- This prototype is not intended for production assets or real funds.
+- Use fictional or test data only. Never store identity documents, personal data, tax IDs, private contracts, or live payment information on-chain.
+- A document hash verifies bytes; it does not prove the document is authentic or establish property title.
+- Verifier attestations are attributed claims, not independent legal findings.
+- Offeree counts are not token-holder counts and do not implement a statutory offering limit.
+- Distribution records do not calculate tax or prove bank settlement or tax remittance. Legal and tax determinations remain off-chain.
+- This prototype is not audited or intended for production assets or real funds.
 
-See [Architecture](docs/ARCHITECTURE.md), [Security](SECURITY.md), [Decisions](docs/DECISIONS.md), and [External dependencies](docs/EXTERNAL_DEPENDENCIES.md).
+Read the [architecture](docs/ARCHITECTURE.md), [security notes](docs/SECURITY.md), [decisions](docs/DECISIONS.md), and [external dependency ledger](docs/EXTERNAL_DEPENDENCIES.md).
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).

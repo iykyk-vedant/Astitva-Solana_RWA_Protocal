@@ -1,9 +1,9 @@
 {
   "name": "astitva-solana-rwa-sdk",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "license": "Apache-2.0",
-  "description": "TypeScript SDK for the Astitva Solana RWA registry protocol",
-  "keywords": ["solana", "anchor", "rwa", "real-world-assets", "registry"],
+  "description": "TypeScript SDK for Solana Anchor property-document, private-placement, and distribution registries, with Merkle receipt proofs.",
+  "keywords": ["solana", "solana-anchor", "anchor", "typescript", "rwa", "real-world-assets", "real-estate", "property-registry", "document-hashing", "merkle-proof", "distribution", "registry"],
   "repository": {
     "type": "git",
     "url": "https://github.com/iykyk-vedant/Astitva-Solana_RWA_Protocal.git",
@@ -15,6 +15,13 @@
   },
   "files": [
     "README.md",
+    "API.md",
+    "llms.txt",
+    "examples/receipt-proof/README.md",
+    "examples/receipt-proof/index.ts",
+    "examples/receipt-proof/package.json",
+    "examples/receipt-proof/package-lock.json",
+    "examples/receipt-proof/tsconfig.json",
     "dist/index.js",
     "dist/index.d.ts",
     "dist/client.js",
