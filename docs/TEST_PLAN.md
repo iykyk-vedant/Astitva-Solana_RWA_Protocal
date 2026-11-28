@@ -37,6 +37,6 @@ Create `sdk/test-vectors/merkle.json` containing fixed leaf inputs, canonical by
 - `anchor build`
 - `anchor test` (or documented equivalent)
 - SDK unit tests and TypeScript typecheck
-- UI build (if implemented)
+- UI checks are maintained with the separate Astitva Estate application.
 
 Document environment/version, commands, pass/fail/skip counts and blockers. Never substitute mocked SDK calls for end-to-end contract tests without explicit labeling.

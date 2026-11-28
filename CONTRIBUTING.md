@@ -15,7 +15,6 @@ anchor build
 pnpm test
 pnpm test:unit
 pnpm typecheck
-pnpm --filter @indian-rwa/demo-app build
 ```
 
 Keep test fixtures fictional. Do not add real personal, financial, title, or confidential data. Preserve append-only records and document the security or compatibility impact of protocol changes.

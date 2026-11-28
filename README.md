@@ -1,6 +1,6 @@
 # Astitva: Solana RWA Registry
 
-Astitva is an experimental, open-source Solana Anchor program and TypeScript SDK for recording evidence and events around a fictional real-estate asset lifecycle.
+Astitva is an experimental, open-source Solana Anchor program and TypeScript SDK for recording evidence and events around a fictional real-estate asset lifecycle. The Next.js demo app is maintained separately in [Astitva Estate](https://github.com/iykyk-vedant/Astitva_Estate).
 
 **Use it to explore:** property document commitments, private-placement administration, and distribution receipt proofs.
 
@@ -53,7 +53,6 @@ anchor build
 anchor test
 pnpm test:unit
 pnpm typecheck
-pnpm --filter @indian-rwa/demo-app build
 ```
 
 On a fresh checkout, the first build creates a local program keypair. `anchor keys sync` aligns the declared program address with that keypair; the second build creates the matching artifact. `anchor test` starts a local validator and runs the integration suite.
@@ -73,12 +72,6 @@ anchor run demo
 ```
 
 The demo creates a synthetic property, records two document versions, processes eight opaque offeree references, and creates a distribution epoch. It checks a valid receipt proof and a tampered one. The proof demonstrates inclusion in the committed root only; it does not demonstrate payment.
-
-Run the optional web interface with:
-
-```sh
-pnpm --filter @indian-rwa/demo-app dev
-```
 
 ## Security and limitations
 

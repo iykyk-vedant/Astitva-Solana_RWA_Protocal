@@ -8,9 +8,9 @@ No external protocol integration is required to demonstrate the three registries
 |---|---|---|
 | Rust / Solana / Anchor | Programs, deployment, testing | UNVERIFIED in this workspace |
 | `anchor-lang` and Anchor TypeScript client | Account validation and SDK | UNVERIFIED in this workspace |
-| Node + pnpm | SDK and UI | UNVERIFIED in this workspace |
+| Node + pnpm | SDK | UNVERIFIED in this workspace |
 | SHA-256 library | Document hashes / Merkle proofs | Choose and verify against test vectors |
-| Next.js | Optional reference app | UNVERIFIED in this workspace |
+| Next.js | Demo UI maintained in the separate Astitva Estate repository | Not part of this workspace |
 | Token-2022 | Optional informational asset mint link | Not required for P0 |
 | SAS | Optional identity attestation integration | Not required for P0 |
 | MPL-3643 / Token ACL | Optional future transfer restrictions | Not required for P0 |
