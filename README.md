@@ -1,49 +1,79 @@
-# Astitva: Solana RWA Registry
+# Astitva Solana RWA Registry
 
-Astitva is an experimental, open-source Solana Anchor program and TypeScript SDK for recording evidence and events around a fictional real-estate asset lifecycle. The Next.js demo app is maintained separately in [Astitva Estate](https://github.com/iykyk-vedant/Astitva_Estate).
+Astitva is an open-source Solana program and TypeScript SDK for recording evidence and workflow events around a fictional real-estate asset. Its three registry modules share one asset identity:
 
-**Use it to explore:** property document commitments, private-placement administration, and distribution receipt proofs.
+1. **Property documents** — issuer-owned assets, versioned document commitments, verifier authorization, and attestations.
+2. **Private placement** — offerings, opaque offeree references, and append-only invitation, application, allotment, and withdrawal events.
+3. **Rental distributions and receipts** — checked epoch totals, a Merkle receipt root, finalization, and linked corrections.
 
-**Do not use it for:** real property, investor identity, legal compliance decisions, tax calculations, or live payments.
+The companion [Astitva Estate application](https://github.com/iykyk-vedant/Astitva_Estate) connects issuer and verifier workflows to this protocol.
 
-> The demo data is fictional. A hash proves byte integrity, not authenticity or title. A receipt proof proves inclusion in a supplied Merkle root, not that money was paid.
+> **Scope:** A hash checks byte integrity, not document authenticity or property title. A receipt proof checks inclusion in a committed root, not payment or tax remittance. This code does not provide legal compliance, identity verification, tax calculation, bank settlement, or title transfer. Use fictional or test data only.
 
-## Try the TypeScript SDK
+## Architecture
 
-Install the published package:
+![Animated Astitva registry architecture and data flow](docs/architecture-flow.gif)
 
-```sh
-npm install astitva-solana-rwa-sdk
+Open the [editable SVG](docs/architecture-diagram.svg), [detailed architecture image](docs/architecture-detailed.png), or [detailed SVG](docs/architecture-detailed.svg).
+
+The current implementation uses **one Anchor program with three separated Rust modules**. This keeps the shared asset relationship enforceable without cross-program account decoding or CPI. The SDK builds transactions, fetches accounts, hashes documents, and creates/verifies receipt proofs.
+
+```mermaid
+flowchart LR
+  Issuer[Issuer / registrar / verifier]
+  App[Astitva Estate or another client]
+  SDK[TypeScript SDK]
+  Wallet[Authorized wallet signs]
+  Program[One Anchor program]
+  Asset[Shared AssetRegistry PDA]
+  Property[Property document module]
+  Placement[Private placement module]
+  Distribution[Distribution and receipt module]
+  Private[Private files, identity mapping, legal and tax judgments]
+  Investor[Investor receipt checker]
+
+  Issuer --> App --> SDK
+  Wallet --> SDK --> Program
+  Program --> Asset
+  Program --> Property
+  Program --> Placement
+  Program --> Distribution
+  Property -. asset link .-> Asset
+  Placement -. asset link .-> Asset
+  Distribution -. asset link .-> Asset
+  Private -->|selected commitments and supplied totals| App
+  Distribution -->|finalized root| Investor
+  Private -->|private receipt proof| Investor
 ```
 
-You can build and verify distribution receipt proofs without a wallet, Solana RPC, or deployed program. Run the complete TypeScript example from the repository root:
+### Property lifecycle
 
-```sh
-cd sdk/examples/receipt-proof
-npm ci
-npm start
+```mermaid
+flowchart LR
+  A[Issuer creates asset] --> B[Add versioned document commitments]
+  B --> C[Authorize verifier]
+  C --> D[Verifier signs scoped attestation]
+  D --> E[Create offering and opaque offeree refs]
+  E --> F[Append invitation, application, and allotment events]
+  F --> G[Create and finalize distribution epoch]
+  G --> H[Investor checks receipt proof locally]
+  B --> I[Add correction as a new version]
+  I --> B
 ```
 
-It prints `Valid proof: true` and `Tampered receipt: false`. The example uses fixed fictional values; use fresh opaque IDs in applications. See the [SDK guide](sdk/README.md) and [API reference](sdk/API.md) for integration details.
+The chain enforces signers, account ownership, PDA relationships, append-only versions, placement transitions, checked arithmetic, and finalized roots. Identity mapping, source documents, title status, eligibility, legal interpretation, rental accounting, taxes, and settlement remain off-chain.
 
-## What the protocol records
-
-- **Property documents:** issuer-owned asset records, append-only document versions, and verifier authorization and attestations.
-- **Private placement:** offerings, opaque offeree references, registrar permissions, and append-only lifecycle events.
-- **Rental distributions:** immutable distribution epochs, arithmetic checks, Merkle receipt roots, and linked corrections.
-
-These are three logically separated modules in one Anchor program. The SDK provides client transaction helpers, account fetchers, document hashing, and Merkle proof creation and verification.
-
-## Run the fictional demo locally
+## Quick start
 
 ### Requirements
 
 - Rust and Cargo
-- Solana CLI 2.2.1 and Anchor CLI 0.31.1
+- Solana CLI 2.2.1
+- Anchor CLI 0.31.1
 - Node.js 22 and pnpm 10.20.0
 - On Windows, use WSL 2 with Ubuntu for the Solana toolchain
 
-Install dependencies and build/test the project:
+Install dependencies, build the program, and run the protocol and SDK checks:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -55,9 +85,11 @@ pnpm test:unit
 pnpm typecheck
 ```
 
-On a fresh checkout, the first build creates a local program keypair. `anchor keys sync` aligns the declared program address with that keypair; the second build creates the matching artifact. `anchor test` starts a local validator and runs the integration suite.
+The first build creates a local program keypair. `anchor keys sync` updates the declared program address to match that keypair; the second build produces the matching artifact. `anchor test` starts a local validator and runs the Anchor integration suite.
 
-Start a local validator with the built program:
+### Run the fictional lifecycle locally
+
+Start the local validator with the built program:
 
 ```sh
 solana-test-validator --reset \
@@ -65,56 +97,68 @@ solana-test-validator --reset \
   target/deploy/indian_rwa_registry.so
 ```
 
-In another terminal, run the fictional lifecycle:
+In another terminal, use the configured wallet and run:
 
 ```sh
-anchor run demo
+anchor run showcase
 ```
 
-The demo creates a synthetic property, records two document versions, processes eight opaque offeree references, and creates a distribution epoch. It checks a valid receipt proof and a tampered one. The proof demonstrates inclusion in the committed root only; it does not demonstrate payment.
+This creates a fictional asset, two valuation versions, verifier and registrar permissions, placement events, and a distribution epoch. It prints a valid receipt proof and a tampered proof result. All created identifiers and keypairs are for local testing.
 
-## Deploy to Solana devnet
+To verify a receipt proof without a wallet or validator, run the checked-in TypeScript example:
 
-The program uses Anchor 0.31.1 and Solana CLI 2.2.1. Its deployment was verified on Solana devnet on November 29, 2026:
+```sh
+cd sdk/examples/receipt-proof
+npm ci
+npm start
+```
+
+## SDK
+
+The published package is [`astitva-solana-rwa-sdk`](https://www.npmjs.com/package/astitva-solana-rwa-sdk):
+
+```sh
+npm install astitva-solana-rwa-sdk
+```
+
+The SDK provides typed registry transactions and account fetchers, PDA helpers, document hashing, canonical receipt encoding, Merkle tree/proof creation, and local proof verification. Use `bigint` for on-chain `u64` amounts and an ES2020-or-newer TypeScript target. See the [SDK guide](sdk/README.md) and [API reference](sdk/API.md).
+
+## Devnet deployment
+
+The currently documented devnet program address is:
 
 ```text
-Program: Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs
-Cluster: Solana devnet
-Status: Deployed and executable
-Verified slot: 527451340
-Upgrade authority: BmM1NWRBES6orjxvDJZxKLZ17WsYF2UxXRAw7f9R3UN6
-Deployment transaction: 5vyjMGyDjqnKQNaVG8JPDHeijECApnT8GnDQz3GvWnWbZ7u9dQKsz7DQKhk2z5AAy4W3jwv1aaULhTZGQAviaSqJ
+Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs
 ```
 
-[View the deployed program on Solana Explorer](https://explorer.solana.com/address/Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs?cluster=devnet) · [View the deployment transaction](https://explorer.solana.com/tx/5vyjMGyDjqnKQNaVG8JPDHeijECApnT8GnDQz3GvWnWbZ7u9dQKsz7DQKhk2z5AAy4W3jwv1aaULhTZGQAviaSqJ?cluster=devnet)
-
-The private program keypair is intentionally excluded from Git. Keep a secure backup of `target/deploy/indian_rwa_registry-keypair.json`; it must derive the program address above. Never send or commit this file. A separate deployer wallet pays for deployment and becomes the program's upgrade authority.
-
-After installing the pinned toolchain and funding the deployer wallet with devnet SOL, build and deploy from the repository root:
+Verify the live program before relying on the deployment record:
 
 ```sh
-solana config set --url devnet
-solana address --keypair /path/to/devnet-deployer.json
-solana balance --keypair /path/to/devnet-deployer.json --url devnet
-anchor build
-anchor deploy --program-name indian_rwa_registry --provider.cluster devnet --provider.wallet /path/to/devnet-deployer.json
 solana program show Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs --url devnet
 ```
 
-Check that the wallet is the intended upgrade authority and has enough devnet SOL before deploying or upgrading. The current program binary is 462,792 bytes. Deployment requires rent for the program account, transaction fees, and a temporary buffer account, so leave a margin above the program-account rent estimate. Verify each deployment with `solana program show` and keep this record current if the program is upgraded.
+To deploy from a funded devnet wallet, keep the keypair outside Git and pass its path explicitly:
 
-Confirm that the program is executable on devnet before claiming a deployment. The address is not evidence of deployment by itself.
+```sh
+solana config set --url devnet
+solana balance --keypair /path/to/devnet-deployer.json --url devnet
+anchor build
+anchor deploy --program-name indian_rwa_registry --provider.cluster devnet --provider.wallet /path/to/devnet-deployer.json
+```
+
+Review the target cluster, signer, program ID, and upgrade authority before deployment. Never commit a wallet keypair.
 
 ## Security and limitations
 
-- Use fictional or test data only. Never store identity documents, personal data, tax IDs, private contracts, or live payment information on-chain.
-- A document hash verifies bytes; it does not prove the document is authentic or establish property title.
-- Verifier attestations are attributed claims, not independent legal findings.
-- Offeree counts are not token-holder counts and do not implement a statutory offering limit.
-- Distribution records do not calculate tax or prove bank settlement or tax remittance. Legal and tax determinations remain off-chain.
-- This prototype is not audited or intended for production assets or real funds.
+- Every state mutation requires the appropriate issuer, registrar, or verifier signature.
+- Asset, offering, and epoch accounts are tied together through verified PDA relationships.
+- Corrections append records and link to prior versions; they do not erase history.
+- Identifiers should be high-entropy opaque values. Never store PAN, Aadhaar, raw identity data, private contracts, or confidential financial records on-chain.
+- Offeree counts are not token-holder counts and do not implement a statutory limit.
+- The optional mint link is informational; this protocol does not enforce token transfer restrictions.
+- This prototype has not been audited and is not intended for real assets or funds.
 
-Read the [architecture](docs/ARCHITECTURE.md), [security notes](docs/SECURITY.md), [decisions](docs/DECISIONS.md), and [external dependency ledger](docs/EXTERNAL_DEPENDENCIES.md).
+Read the [architecture contracts](docs/ARCHITECTURE.md), [security invariants](docs/SECURITY.md), [design decisions](docs/DECISIONS.md), and [external dependency ledger](docs/EXTERNAL_DEPENDENCIES.md).
 
 ## License
 

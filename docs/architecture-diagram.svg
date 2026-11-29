@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1040" viewBox="0 0 1900 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Astitva protocol architecture and data flow</title>
+  <desc id="desc">Fictional issuers, registrars, investors, verifiers and auditors use a separate web application and TypeScript SDK to submit signed transactions to one Solana Anchor program. Its property, placement and distribution registry modules share an asset identity. Private documents, identity mapping, accounting, and payment evidence stay off chain.</desc>
+  <defs>
+    <pattern id="paper" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d8d0bf" opacity=".22"/></pattern>
+    <marker id="arrowG" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6 1 11" fill="none" stroke="#17634f" stroke-width="2"/></marker>
+    <marker id="arrowO" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6 1 11" fill="none" stroke="#c87537" stroke-width="2"/></marker>
+    <marker id="arrowB" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6 1 11" fill="none" stroke="#557ca6" stroke-width="2"/></marker>
+    <style>
+      .title{font:700 42px 'Segoe UI',Arial,sans-serif;fill:#183c34;letter-spacing:.2px}.subtitle{font:20px 'Segoe UI',Arial,sans-serif;fill:#67756d}.section{font:700 23px 'Segoe UI',Arial,sans-serif;fill:#183c34}.head{font:700 19px 'Segoe UI',Arial,sans-serif;fill:#243b34}.body{font:16px 'Segoe UI',Arial,sans-serif;fill:#50615a}.small{font:14px 'Segoe UI',Arial,sans-serif;fill:#66756d}.tiny{font:12px 'Segoe UI',Arial,sans-serif;fill:#66756d}.mono{font:600 14px 'Consolas',monospace;fill:#406357}.card{stroke:#354b41;stroke-width:2.2}.flow{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:12 11;stroke-dashoffset:0;animation:flow 2.8s linear infinite}.flowBack{animation-direction:reverse}.thin{stroke-width:2.6}.label{font:700 13px 'Segoe UI',Arial,sans-serif;fill:#51615a;paint-order:stroke;stroke:#fbfaf5;stroke-width:5px;stroke-linejoin:round}.num{font:700 14px 'Segoe UI',Arial,sans-serif;fill:white;text-anchor:middle;dominant-baseline:middle}.step{animation:blink 3.6s ease-in-out infinite}.step.s2{animation-delay:.6s}.step.s3{animation-delay:1.2s}.step.s4{animation-delay:1.8s}.step.s5{animation-delay:2.4s}@keyframes flow{to{stroke-dashoffset:-92}}@keyframes blink{0%,100%{opacity:.48}15%,42%{opacity:1}}
+    </style>
+  </defs>
+  <rect width="1900" height="1040" fill="#fbfaf5"/><rect width="1900" height="1040" fill="url(#paper)"/>
+  <text x="54" y="66" class="title">Astitva · Indian RWA Registry Protocol</text>
+  <text x="56" y="101" class="subtitle">How the fictional property lifecycle moves through the app, SDK and Solana</text>
+  <rect x="1538" y="37" width="304" height="38" rx="19" fill="#fff0db" stroke="#dbb06f"/><text x="1690" y="62" text-anchor="middle" class="small" fill="#805622">ILLUSTRATIVE · FICTIONAL DATA ONLY</text>
+
+  <!-- Actors -->
+  <rect x="48" y="155" width="270" height="535" rx="28" fill="#f8dce5" class="card"/>
+  <text x="76" y="195" class="section">People &amp; operators</text>
+  <text x="76" y="220" class="small">Wallet signers · fictional identities</text>
+  <rect x="75" y="249" width="215" height="74" rx="17" fill="#fffafc" class="card"/>
+  <text x="95" y="279" class="head">Issuer / SPV operator</text><text x="95" y="303" class="small">creates asset, offerings, epochs</text>
+  <rect x="75" y="342" width="215" height="74" rx="17" fill="#fffafc" class="card"/>
+  <text x="95" y="372" class="head">Registrar</text><text x="95" y="396" class="small">records offeree lifecycle events</text>
+  <rect x="75" y="435" width="215" height="74" rx="17" fill="#fffafc" class="card"/>
+  <text x="95" y="465" class="head">Verifier</text><text x="95" y="489" class="small">attests to document review</text>
+  <rect x="75" y="528" width="215" height="74" rx="17" fill="#fffafc" class="card"/>
+  <text x="95" y="558" class="head">Investor / auditor</text><text x="95" y="582" class="small">checks public history / receipt proof</text>
+  <text x="76" y="645" class="tiny">Authorization is checked for every write.</text>
+
+  <!-- Application and SDK -->
+  <rect x="367" y="202" width="318" height="365" rx="28" fill="#dceeff" class="card"/>
+  <text x="395" y="244" class="section">Astitva Estate app</text>
+  <text x="395" y="270" class="small">Separate Next.js application</text>
+  <rect x="393" y="294" width="266" height="100" rx="17" fill="#f9fcff" class="card"/>
+  <text x="415" y="328" class="head">Lifecycle dashboard</text><text x="415" y="354" class="body">Issuer · Registrar · Investor · Auditor</text><text x="415" y="377" class="small">fictional BKC property walkthrough</text>
+  <rect x="393" y="418" width="266" height="118" rx="17" fill="#c9e2fa" class="card"/>
+  <text x="415" y="452" class="head">TypeScript SDK</text>
+  <text x="415" y="480" class="body">transaction builders · fetchers</text><text x="415" y="504" class="body">document hashing · Merkle proofs</text><text x="415" y="526" class="tiny">local proof verification; typed API</text>
+
+  <!-- On-chain program boundary -->
+  <g transform="translate(42 0)">
+  <rect x="758" y="145" width="690" height="585" rx="32" fill="#c9f0d1" class="card"/>
+  <text x="790" y="189" class="section">Solana · one Anchor program</text>
+  <text x="790" y="215" class="small">indian_rwa_registry · three separated registry modules</text>
+  <rect x="790" y="242" width="626" height="94" rx="19" fill="#fbfffb" class="card"/>
+  <rect x="790" y="242" width="12" height="94" rx="6" fill="#2f946e"/>
+  <text x="820" y="276" class="head">Property Document Registry</text>
+  <text x="820" y="302" class="body">AssetRegistry · verifier authorization · append-only document versions</text>
+  <text x="820" y="323" class="tiny">hash commitments and attestations preserve who recorded what, when</text>
+  <rect x="790" y="357" width="626" height="94" rx="19" fill="#fbfffb" class="card"/>
+  <rect x="790" y="357" width="12" height="94" rx="6" fill="#d39a31"/>
+  <text x="820" y="391" class="head">Private Placement Registry</text>
+  <text x="820" y="417" class="body">Offering · opaque offeree refs · invitation → application → allotment</text>
+  <text x="820" y="438" class="tiny">registrar authorization · unique refs · explicit state transitions</text>
+  <rect x="790" y="472" width="626" height="94" rx="19" fill="#fbfffb" class="card"/>
+  <rect x="790" y="472" width="12" height="94" rx="6" fill="#7870b6"/>
+  <text x="820" y="506" class="head">Rental Distribution &amp; Receipt Registry</text>
+  <text x="820" y="532" class="body">epoch totals · withheld/net values · Merkle root · corrections</text>
+  <text x="820" y="553" class="tiny">proof inclusion is verifiable; settlement / tax remittance is not</text>
+  <rect x="790" y="591" width="626" height="87" rx="19" fill="#e6f1e7" stroke="#438567" stroke-width="2"/>
+  <text x="818" y="622" class="head">Shared AssetRegistry PDA</text>
+  <text x="818" y="648" class="body">issuer + asset_id · optional informational mint · common asset link</text>
+  <text x="818" y="669" class="tiny">all offerings and distribution epochs bind to the same asset identity</text>
+  <path d="M1103 336V355M1103 451V470M1103 566V589" stroke="#438567" stroke-width="2.4" stroke-dasharray="4 6"/>
+  </g>
+
+  <!-- Off-chain boundary -->
+  <g transform="translate(90 0)">
+  <rect x="1490" y="155" width="262" height="535" rx="27" fill="#fff0c7" class="card"/>
+  <text x="1516" y="195" class="section">Off-chain sources</text>
+  <text x="1516" y="220" class="small">private · issuer / professional attested</text>
+  <rect x="1514" y="249" width="214" height="93" rx="16" fill="#fffaf0" class="card"/>
+  <text x="1532" y="279" class="head">Source documents</text><text x="1532" y="304" class="small">originals + private storage</text><text x="1532" y="326" class="tiny">only commitments go on-chain</text>
+  <rect x="1514" y="359" width="214" height="93" rx="16" fill="#fffaf0" class="card"/>
+  <text x="1532" y="389" class="head">Identity &amp; legal review</text><text x="1532" y="414" class="small">identity mapping · eligibility</text><text x="1532" y="436" class="tiny">not verified by the protocol</text>
+  <rect x="1514" y="469" width="214" height="93" rx="16" fill="#fffaf0" class="card"/>
+  <text x="1532" y="499" class="head">Accounting &amp; payment</text><text x="1532" y="524" class="small">rent / tax decisions · bank data</text><text x="1532" y="546" class="tiny">no settlement claim on-chain</text>
+  <rect x="1514" y="579" width="214" height="80" rx="16" fill="#fffaf0" class="card"/>
+  <text x="1532" y="609" class="head">Private receipt delivery</text><text x="1532" y="635" class="small">proof + investor's opaque ID</text>
+  </g>
+
+  <!-- Connecting flows (draw behind labels and badges) -->
+  <path d="M318 299H362" class="flow" stroke="#c87537" marker-end="url(#arrowO)"/>
+  <path d="M318 379H362" class="flow" stroke="#c87537" marker-end="url(#arrowO)"/>
+  <path d="M318 472H362" class="flow" stroke="#557ca6" marker-end="url(#arrowB)"/>
+  <path d="M318 565H362" class="flow" stroke="#557ca6" marker-end="url(#arrowB)"/>
+  <path d="M685 338C740 338 742 290 796 290" class="flow" stroke="#17634f" marker-end="url(#arrowG)"/>
+  <path d="M796 410C742 410 740 478 685 478" class="flow flowBack thin" stroke="#557ca6" marker-end="url(#arrowB)"/>
+  <path d="M1580 295H1550V133H625V198" class="flow" stroke="#c87537" marker-end="url(#arrowO)"/>
+  <path d="M1580 513H1550V741H702V570" class="flow flowBack" stroke="#557ca6" marker-end="url(#arrowB)"/>
+  <path d="M1490 620H1580" class="flow thin" stroke="#557ca6" marker-end="url(#arrowB)"/>
+  <text x="336" y="285" class="label">sign + view</text>
+  <text x="697" y="279" class="label">SDK transactions</text><text x="698" y="501" class="label">accounts / history</text>
+  <text x="945" y="127" class="label">private documents → local hashing</text>
+  <text x="875" y="735" class="label">selected accounting inputs → app / SDK</text>
+  <text x="1496" y="606" class="label">root + proof</text>
+
+  <!-- Numbered lifecycle strip -->
+  <rect x="48" y="755" width="1804" height="170" rx="27" fill="#fff" stroke="#b8c4bc" stroke-width="2"/>
+  <text x="78" y="795" class="section">Fictional lifecycle · BKC-FIC-001</text>
+  <g class="step"><circle cx="112" cy="850" r="19" fill="#2f946e"/><text x="112" y="850" class="num">1</text></g>
+  <text x="145" y="846" class="head">Create asset</text><text x="145" y="872" class="small">issuer signs shared identity</text>
+  <path d="M361 850H416" stroke="#9aa9a0" stroke-width="2.4" marker-end="url(#arrowG)"/>
+  <g class="step s2"><circle cx="455" cy="850" r="19" fill="#2f946e"/><text x="455" y="850" class="num">2</text></g>
+  <text x="488" y="846" class="head">Commit documents</text><text x="488" y="872" class="small">version + verifier attestation</text>
+  <path d="M713 850H767" stroke="#9aa9a0" stroke-width="2.4" marker-end="url(#arrowG)"/>
+  <g class="step s3"><circle cx="806" cy="850" r="19" fill="#d39a31"/><text x="806" y="850" class="num">3</text></g>
+  <text x="839" y="846" class="head">Run offering</text><text x="839" y="872" class="small">invite → apply → allot</text>
+  <path d="M1042 850H1098" stroke="#9aa9a0" stroke-width="2.4" marker-end="url(#arrowG)"/>
+  <g class="step s4"><circle cx="1137" cy="850" r="19" fill="#7870b6"/><text x="1137" y="850" class="num">4</text></g>
+  <text x="1170" y="846" class="head">Commit distribution</text><text x="1170" y="872" class="small">epoch + receipt Merkle root</text>
+  <path d="M1402 850H1458" stroke="#9aa9a0" stroke-width="2.4" marker-end="url(#arrowG)"/>
+  <g class="step s5"><circle cx="1497" cy="850" r="19" fill="#557ca6"/><text x="1497" y="850" class="num">5</text></g>
+  <text x="1530" y="846" class="head">Verify proof</text><text x="1530" y="872" class="small">locally in the SDK</text>
+
+  <rect x="48" y="953" width="1804" height="55" rx="17" fill="#e8eee8"/>
+  <text x="73" y="978" class="small" font-weight="700">TRUST BOUNDARY</text>
+  <text x="224" y="978" class="small">Signatures + PDA relationships + recorded transitions are checked on-chain.</text>
+  <text x="224" y="998" class="small">A hash proves byte integrity; a receipt proof proves inclusion. Neither proves title, legal compliance, tax correctness or payment.</text>
+</svg>
