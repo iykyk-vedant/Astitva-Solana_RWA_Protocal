@@ -9,6 +9,9 @@ skip-lint = false
 [programs.localnet]
 indian_rwa_registry = "Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs"
 
+[programs.devnet]
+indian_rwa_registry = "Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs"
+
 [registry]
 url = "https://api.apr.dev"
 

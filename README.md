@@ -73,6 +73,33 @@ anchor run demo
 
 The demo creates a synthetic property, records two document versions, processes eight opaque offeree references, and creates a distribution epoch. It checks a valid receipt proof and a tampered one. The proof demonstrates inclusion in the committed root only; it does not demonstrate payment.
 
+## Deploy to Solana devnet
+
+The program uses Anchor 0.31.1 and Solana CLI 2.2.1. Its devnet program address is reserved by the local program keypair but **has not been deployed yet**:
+
+```text
+Program: Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs
+Cluster: Solana devnet
+Status: Deployment pending
+```
+
+The private program keypair is intentionally excluded from Git. Keep a secure backup of `target/deploy/indian_rwa_registry-keypair.json`; it must derive the program address above. Never send or commit this file. A separate deployer wallet pays for deployment and becomes the program's upgrade authority.
+
+After installing the pinned toolchain and funding the deployer wallet with devnet SOL, build and deploy from the repository root:
+
+```sh
+solana config set --url devnet
+solana address --keypair /path/to/devnet-deployer.json
+solana balance --keypair /path/to/devnet-deployer.json --url devnet
+anchor build
+anchor deploy --program-name indian_rwa_registry --provider.cluster devnet --provider.wallet /path/to/devnet-deployer.json
+solana program show Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs --url devnet
+```
+
+Check that `solana address` is the intended upgrade authority and that the wallet has enough devnet SOL before deploying. The current program binary is about 463 KB. Deployment requires rent for the program account, transaction fees, and a temporary buffer account, so leave a margin above the program-account rent estimate. After deployment succeeds, change the status above to **Deployed**, record the deployment date and verified cluster, and link the program ID to [Solana Explorer on devnet](https://explorer.solana.com/address/Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs?cluster=devnet).
+
+Confirm that the program is executable on devnet before claiming a deployment. The address is not evidence of deployment by itself.
+
 ## Security and limitations
 
 - Use fictional or test data only. Never store identity documents, personal data, tax IDs, private contracts, or live payment information on-chain.
