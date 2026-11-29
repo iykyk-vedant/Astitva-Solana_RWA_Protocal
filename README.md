@@ -75,13 +75,18 @@ The demo creates a synthetic property, records two document versions, processes 
 
 ## Deploy to Solana devnet
 
-The program uses Anchor 0.31.1 and Solana CLI 2.2.1. Its devnet program address is reserved by the local program keypair but **has not been deployed yet**:
+The program uses Anchor 0.31.1 and Solana CLI 2.2.1. Its deployment was verified on Solana devnet on November 29, 2026:
 
 ```text
 Program: Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs
 Cluster: Solana devnet
-Status: Deployment pending
+Status: Deployed and executable
+Verified slot: 527451340
+Upgrade authority: BmM1NWRBES6orjxvDJZxKLZ17WsYF2UxXRAw7f9R3UN6
+Deployment transaction: 5vyjMGyDjqnKQNaVG8JPDHeijECApnT8GnDQz3GvWnWbZ7u9dQKsz7DQKhk2z5AAy4W3jwv1aaULhTZGQAviaSqJ
 ```
+
+[View the deployed program on Solana Explorer](https://explorer.solana.com/address/Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs?cluster=devnet) · [View the deployment transaction](https://explorer.solana.com/tx/5vyjMGyDjqnKQNaVG8JPDHeijECApnT8GnDQz3GvWnWbZ7u9dQKsz7DQKhk2z5AAy4W3jwv1aaULhTZGQAviaSqJ?cluster=devnet)
 
 The private program keypair is intentionally excluded from Git. Keep a secure backup of `target/deploy/indian_rwa_registry-keypair.json`; it must derive the program address above. Never send or commit this file. A separate deployer wallet pays for deployment and becomes the program's upgrade authority.
 
@@ -96,7 +101,7 @@ anchor deploy --program-name indian_rwa_registry --provider.cluster devnet --pro
 solana program show Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs --url devnet
 ```
 
-Check that `solana address` is the intended upgrade authority and that the wallet has enough devnet SOL before deploying. The current program binary is about 463 KB. Deployment requires rent for the program account, transaction fees, and a temporary buffer account, so leave a margin above the program-account rent estimate. After deployment succeeds, change the status above to **Deployed**, record the deployment date and verified cluster, and link the program ID to [Solana Explorer on devnet](https://explorer.solana.com/address/Bt9HpxHpiTwTg4iJpEn3hKKktakc6scc1hZNAdLKYwQs?cluster=devnet).
+Check that the wallet is the intended upgrade authority and has enough devnet SOL before deploying or upgrading. The current program binary is 462,792 bytes. Deployment requires rent for the program account, transaction fees, and a temporary buffer account, so leave a margin above the program-account rent estimate. Verify each deployment with `solana program show` and keep this record current if the program is upgraded.
 
 Confirm that the program is executable on devnet before claiming a deployment. The address is not evidence of deployment by itself.
 
